@@ -1,0 +1,10 @@
+{
+  "name": "pgveil-ci-drift-starter",
+  "private": true,
+  "scripts": {
+    "postgres": "pgveil-policy diff --dialect postgres --schema postgres/schema.sql --policy postgres/masking.yaml --fail-on-missing",
+    "mssql": "pgveil-policy diff --dialect mssql --schema mssql/schema.sql --policy mssql/masking.yaml --fail-on-missing",
+    "test": "npm run postgres && npm run mssql"
+  },
+  "devDependencies": {"@pgveil/policy": "1.2.0"}
+}

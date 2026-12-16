@@ -1,0 +1,26 @@
+name: pgveil schema drift
+description: Detect unmapped PostgreSQL or SQL Server columns before merging a migration
+inputs:
+  dialect:
+    description: postgres or mssql
+    required: true
+  schema:
+    description: Path to CREATE TABLE snapshot
+    required: true
+  policy:
+    description: Path to reviewed masking.yaml
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        ENGINE: ${{ inputs.dialect }}
+        SCHEMA_FILE: ${{ inputs.schema }}
+        POLICY_FILE: ${{ inputs.policy }}
+      run: |
+        set -euo pipefail
+        case "$ENGINE" in postgres|mssql) ;; *) exit 2 ;; esac
+        test -s "$SCHEMA_FILE" && test -s "$POLICY_FILE" || exit 2
+        npm ci --prefix "$GITHUB_ACTION_PATH" --ignore-scripts --include=dev --no-audit --no-fund
+        "$GITHUB_ACTION_PATH/node_modules/.bin/pgveil-policy" diff --schema "$SCHEMA_FILE" --policy "$POLICY_FILE" --dialect "$ENGINE" --fail-on-missing

@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://pgveil.com/schemas/masking.schema.json
+version: "1"
+dialect: postgres
+strict_pii_guard: true
+
+crypto:
+  hmac_secret_env: PGVEIL_HMAC_SECRET
+
+tables:
+  public.customers:
+    columns:
+      id: { strategy: hmac_uuid }
+      email: { strategy: hmac_email, domain: "staging.example" }
